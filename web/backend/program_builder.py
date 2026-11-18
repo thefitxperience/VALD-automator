@@ -514,8 +514,14 @@ def _raw_label(s: str) -> str:
 
 
 def build_sheet_data(gym: str, test_type: str, patient_name: str, test_date: str,
-                     cells_data: dict, prev_asymmetries: dict = None) -> dict:
-    """Assemble the UDRA bilateral sheet's data object from a VALD test."""
+                     cells_data: dict, prev_asymmetries: dict = None,
+                     prev_sides: dict = None, prev_date: str = None) -> dict:
+    """Assemble the UDRA bilateral sheet's data object from a VALD test.
+
+    With a previous test (its asymmetry values and date), every measured row also
+    carries last time's value and deficit side, and the sheet shows a SINCE LAST
+    column. prev_sides is only known for tests approved after sides were stored."""
+    compare = bool(prev_asymmetries) and bool(prev_date)
     sections = _extract_sections(cells_data, test_type, prev_asymmetries)
     movements = cells_data.get("movements", [])
 
@@ -539,8 +545,13 @@ def build_sheet_data(gym: str, test_type: str, patient_name: str, test_date: str
                     "ar": _LABEL_AR.get(raw, ""), "pct": None, "side": "L",
                     "region_tag": header_en.upper()}
         en, ar = _label_parts(r["label"])
-        return {"en": en, "ar": ar, "pct": r.get("pct"),
-                "side": _side_code(r.get("side", "")), "region_tag": header_en.upper()}
+        m = {"en": en, "ar": ar, "pct": r.get("pct"),
+             "side": _side_code(r.get("side", "")), "region_tag": header_en.upper()}
+        if compare:
+            mk = _movement_key(r["label"])
+            m["prev"] = prev_asymmetries.get(mk) if mk else None
+            m["prev_side"] = (prev_sides or {}).get(mk) if mk else None
+        return m
 
     measures = []
     roster = _MEASURE_ROSTER.get(test_type)
@@ -574,6 +585,7 @@ def build_sheet_data(gym: str, test_type: str, patient_name: str, test_date: str
             "date": _sheet_date(test_date),
             "program": _PROGRAM_TITLE.get(test_type, f"{test_type.upper()} BODY PROGRAM"),
             "title": f"{patient_name} - {label}",
+            "last_test": _sheet_date(prev_date) if compare else None,
         },
         "areas": areas,
         "measures": measures,
@@ -587,7 +599,8 @@ def build_sheet_data(gym: str, test_type: str, patient_name: str, test_date: str
 
 def generate_program_html(gym: str, test_type: str, patient_name: str,
                           test_date: str, cells_data: dict,
-                          prev_asymmetries: dict = None) -> str:
+                          prev_asymmetries: dict = None,
+                          prev_sides: dict = None, prev_date: str = None) -> str:
     """
     The workout sheet as HTML, for the live preview. Runs the same layout pass
     the PDF does so the preview shows exactly what will print, then re-emits it
@@ -595,7 +608,7 @@ def generate_program_html(gym: str, test_type: str, patient_name: str,
     served page.
     """
     data = build_sheet_data(gym, test_type, patient_name, test_date,
-                            cells_data, prev_asymmetries)
+                            cells_data, prev_asymmetries, prev_sides, prev_date)
     try:
         _html, doc = udra_sheet.fit_and_render(data)
         boxes, _ = udra_sheet._boxes(doc)
@@ -608,9 +621,10 @@ def generate_program_html(gym: str, test_type: str, patient_name: str,
 
 def generate_program_pdf(gym: str, test_type: str, patient_name: str,
                          test_date: str, cells_data: dict,
-                         prev_asymmetries: dict = None):
+                         prev_asymmetries: dict = None,
+                         prev_sides: dict = None, prev_date: str = None):
     data = build_sheet_data(gym, test_type, patient_name, test_date,
-                            cells_data, prev_asymmetries)
+                            cells_data, prev_asymmetries, prev_sides, prev_date)
     _html, doc = udra_sheet.fit_and_render(data)
     if len(doc.pages) > 1:
         print(f"[udra] {patient_name} ({test_type}): sheet spilled to {len(doc.pages)} pages "

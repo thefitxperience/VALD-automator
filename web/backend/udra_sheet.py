@@ -48,6 +48,8 @@ BLUE = "#005EFF"        # LEFT deficit bars, exercise prescriptions
 ORANGE = "#FF6A2C"      # RIGHT deficit bars
 CYAN = "#64E0FF"
 MUTED = "#5A6474"       # unmeasured rows only
+GREEN = "#16A34A"       # since last test: the gap shrank
+RED = "#E5372F"         # since last test: the gap grew
 LINEN = "#EFECE6"
 WHITE = "#FFFFFF"
 
@@ -72,6 +74,10 @@ W_REGION = 74
 W_DIFF = 74
 W_READING = 186
 W_DOSE = 46
+W_SINCE = 128          # the SINCE LAST column, only when there is a previous test
+# A change of this many points or less reads "no change": left/right gaps move a
+# little between tests even when nothing has changed.
+SINCE_SAME = 0.5
 
 # UDRA's asymmetry scale. `up_to` is the EXCLUSIVE upper edge; the band is the
 # first one the value falls under. Deliberately words only — the approved design
@@ -201,7 +207,33 @@ PAGE_SLACK = 6      # px of headroom in the page box; invisible, prevents a sliv
 MIN_BLOCK_BODY_H = 260
 
 
-def derive(measures: list) -> dict:
+def _since(pct: float, prev, prev_side=None):
+    """(state, line 1, line 2) for one measure against the previous test.
+    The gap shrinking is better. `prev_side` is the previous test's deficit side,
+    when it was stored (tests approved before sides were saved have none)."""
+    if prev is None:
+        return "new", "new measure", "not in last test"
+    side = f" {prev_side}" if prev_side in ("L", "R") else ""
+    was = f"was {float(prev):.1f}%{side}"
+    d = float(prev) - float(pct)
+    if abs(d) <= SINCE_SAME:
+        return "same", "no change", was
+    if d > 0:
+        return "better", f"\u25B2 {abs(d):.1f} better", was
+    return "worse", f"\u25BC {abs(d):.1f} worse", was
+
+
+def _since_html(f: dict) -> str:
+    if not f.get("since"):
+        # an unmeasured row still holds the column open so the rows stay aligned
+        return '\n  <div class="since"></div>' if f.get("compare_row") else ""
+    state, l1, l2 = f["since"]
+    col = {"better": GREEN, "worse": RED}.get(state, MUTED)
+    return (f'\n  <div class="since"><div class="since-1 mono" style="color:{col}">{esc(l1)}</div>'
+            f'<div class="since-2 mono">{esc(l2)}</div></div>')
+
+
+def derive(measures: list, compare: bool = False) -> dict:
     """
     The one real computation in this design. Unlike the posture sheet every row
     shares ONE axis, so bar lengths are comparable down the column.
@@ -222,7 +254,7 @@ def derive(measures: list) -> dict:
     for m in measures:
         done = m.get("pct") is not None
         if not done:
-            rows.append(dict(m, done=False, ink=MUTED, ar_opacity="1", track=HATCH,
+            rows.append(dict(m, done=False, compare_row=compare, ink=MUTED, ar_opacity="1", track=HATCH,
                              bar_left="50%", bar_w="0%", bar_color="transparent",
                              pct_text="n/a", status_en="NOT MEASURED", status_ar="لم يُقَس"))
             continue
@@ -234,7 +266,8 @@ def derive(measures: list) -> dict:
                          bar_left=f"{(50 - half) if left else 50:.2f}%",
                          bar_w=f"{half:.2f}%",
                          bar_color=BLUE if left else ORANGE,
-                         pct_text=f"{pct:.1f}%", status_en=en, status_ar=ar))
+                         pct_text=f"{pct:.1f}%", status_en=en, status_ar=ar,
+                         since=_since(pct, m.get("prev"), m.get("prev_side")) if compare else None))
 
     inner = [e for e in EDGES if e < axis_max]
 
@@ -261,6 +294,9 @@ def derive(measures: list) -> dict:
 
     return {
         "rows": rows,
+        "compare": compare,
+        "since_counts": {s: sum(1 for r in rows if r.get("since") and r["since"][0] == s)
+                         for s in ("better", "worse", "same", "new")},
         "axis_max": axis_max,
         "ticks": [{"label": str(abs(v)), "left": f"{axis_pos(v):.2f}%"} for v in tick_vals],
         "gridlines": [{"left": f"{axis_pos(v):.2f}%"}
@@ -370,6 +406,13 @@ body {{ font-family: 'Sora', sans-serif; color: {NAVY}; }}
 .read {{ width: {W_READING}px; flex-shrink: 0; text-align: right; }}
 .read-en {{ font-size: {L['read_en']}px; font-weight: 600; letter-spacing: .02em; }}
 .read-ar {{ font-size: {L['read_ar']}px; padding-top: 2px; }}
+/* Since last test — only drawn when there is a previous test to compare with. */
+.c-since, .since {{ width: {W_SINCE}px; flex-shrink: 0; text-align: right; }}
+.since-1 {{ font-size: 12px; font-weight: 600; white-space: nowrap; }}
+.since-2 {{ font-size: 10.5px; color: {MUTED}; padding-top: 2px; white-space: nowrap; }}
+.cap-n {{ font-weight: 800; }}
+.id-when {{ display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }}
+.last-test {{ font-size: 10.5px; font-weight: 700; letter-spacing: .12em; color: {CYAN}; white-space: nowrap; }}
 
 /* ── 2.4 Programme band ──────────────────────────────────────────────── */
 /* Table, not flex: four equal columns cost half as much to lay out this way,
@@ -419,7 +462,7 @@ def _row_html(f: dict, grid_html: str, L: dict) -> str:
     <div class="bar" style="left:{f['bar_left']};width:{f['bar_w']};background:{f['bar_color']}"></div>
     <div class="centre"></div>
   </div>
-  <div class="diff mono" style="color:{f['ink']}">{esc(f['pct_text'])}</div>
+  <div class="diff mono" style="color:{f['ink']}">{esc(f['pct_text'])}</div>{_since_html(f)}
   <div class="read">
     <div class="read-en" style="color:{f['ink']}">{esc(f['status_en'])}</div>
     <div class="read-ar ar" style="color:{f['ink']};opacity:{f['ar_opacity']}">{esc(f['status_ar'])}</div>
@@ -451,11 +494,20 @@ def render(data: dict, name_size: float = NAME_SIZE, embed_fonts: bool = False,
         L["page_css"] = f"{_mm(SHEET_W)} {_mm(SHEET_H)}"
         L["sheet_h_css"] = ""
 
-    d = derive(data["measures"])
+    c = data["client"]
+    compare = bool(c.get("last_test"))
+    d = derive(data["measures"], compare)
     total = len(d["rows"])
     pending = total - d["done"]
     count_text = (f"{d['done']} OF {total} MEASURED &middot; {pending} UNMEASURED"
                   if pending else f"{total} MEASURE{'' if total == 1 else 'S'}")
+    if compare:
+        n = d["since_counts"]
+        parts = [(GREEN, f"{n['better']} BETTER"), (RED, f"{n['worse']} WORSE"), (MUTED, f"{n['same']} NO CHANGE")]
+        if n["new"]:
+            parts.append((MUTED, f"{n['new']} NEW"))
+        count_text += "".join(f' &nbsp;&middot;&nbsp; <span class="cap-n" style="color:{col}">{t}</span>'
+                              for col, t in parts)
 
     grid_html = "".join(f'<div class="gridline" style="left:{g["left"]}"></div>'
                         for g in d["gridlines"])
@@ -497,7 +549,9 @@ def render(data: dict, name_size: float = NAME_SIZE, embed_fonts: bool = False,
       <div class="blk-body">{items}</div>
     </div>"""
 
-    c = data["client"]
+    when = (f'<div class="id-when"><div class="iddate mono">{esc(c["date"])}</div>'
+            f'<div class="last-test mono">LAST TEST &middot; {esc(c["last_test"])}</div></div>'
+            if compare else f'<div class="iddate mono">{esc(c["date"])}</div>')
     idbar = f"""  <div class="idbar">
     <img class="wordmark" src="{_asset_src('udra-wordmark-white.png', embed_fonts)}" alt="udra">
     <div class="vrule"></div>
@@ -510,7 +564,7 @@ def render(data: dict, name_size: float = NAME_SIZE, embed_fonts: bool = False,
       <div class="chips">{chips}</div>
     </div>
     <div class="vrule"></div>
-    <div class="iddate mono">{esc(c['date'])}</div>
+    {when}
   </div>"""
 
     chart_html = f"""    <div class="chart">
@@ -538,7 +592,7 @@ def render(data: dict, name_size: float = NAME_SIZE, embed_fonts: bool = False,
           </div>
           <div class="tickrow">{ticks}</div>
         </div>
-        <div class="c-diff collbl">DIFF</div>
+        <div class="c-diff collbl">DIFF</div>{'<div class="c-since collbl">SINCE LAST</div>' if compare else ''}
         <div class="c-read collbl">READING &middot; <span class="ar">التقييم</span></div>
       </div>
 

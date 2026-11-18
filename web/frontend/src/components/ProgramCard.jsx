@@ -151,6 +151,8 @@ export default function ProgramCard({ test, gym }) {
         test_date: test.date,
         cells_data: test.cells_data,
         prev_asymmetries: test.prev_asymmetries || null,
+        prev_sides: test.prev_sides || null,
+        prev_date: test.prev_date || null,
       })
       const blob = new Blob([res.data], { type: 'text/html' })
       const url = URL.createObjectURL(blob)
@@ -210,6 +212,7 @@ export default function ProgramCard({ test, gym }) {
         dispatch_date: dispatchDate || test.existing_dispatch_date || null,
         check_status: test.status,
         asymmetry_values: test.asymmetry_values || null,
+        asymmetry_sides: test.asymmetry_sides || null,
       })
       const id = res.data?.id
 

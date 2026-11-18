@@ -533,6 +533,8 @@ def process_check_file(file_bytes: bytes, gym: str, existing_programs: list[dict
     existing_details_lookup: dict[tuple, dict] = {}
     # key: (normalized_client_name, test_type) → asymmetry_values from latest approved
     prev_asymmetries_lookup: dict[tuple, dict] = {}
+    # same key → that test's deficit sides ({movement_key: "L"|"R"}), when stored
+    prev_sides_lookup: dict[tuple, dict] = {}
     for p in existing_programs:
         norm_name = re.sub(r"\s+", " ", str(p["client_name"]).strip())
         tt = p["test_type"]
@@ -552,6 +554,7 @@ def process_check_file(file_bytes: bytes, gym: str, existing_programs: list[dict
             existing_date = prev_asymmetries_lookup.get(pa_key, {}).get("_date", "")
             if date_str_p and date_str_p > existing_date:
                 prev_asymmetries_lookup[pa_key] = {**av, "_date": date_str_p}
+                prev_sides_lookup[pa_key] = p.get("asymmetry_sides") or {}
 
     # Build lookup for ignored tests: key → movement_count at time of ignore
     # A test is suppressed if it matches the key AND movement_count hasn't increased
@@ -687,6 +690,8 @@ def process_check_file(file_bytes: bytes, gym: str, existing_programs: list[dict
                     # Build asymmetry_values dict (movement_key -> pct 0-100) for future comparisons
                     from program_builder import _CELL_GROUPS, _movement_key
                     av: dict[str, float] = {}
+                    # and the deficit side of each ("L"/"R"), so a later test can show "was 14.3% L"
+                    sides: dict[str, str] = {}
                     for lbl_col, pct_col in _CELL_GROUPS:
                         for row_num in (21, 23, 25, 27):
                             lv = str(cells_dict.get(f"{lbl_col}{row_num}", "")).strip()
@@ -695,6 +700,9 @@ def process_check_file(file_bytes: bytes, gym: str, existing_programs: list[dict
                                 mk = _movement_key(lv)
                                 if mk:
                                     av[mk] = round(abs(float(pv)) * 100, 4)
+                                    sv = str(cells_dict.get(f"{lbl_col}{row_num + 1}", "")).strip().lower()
+                                    if sv.startswith(("left", "right")):
+                                        sides[mk] = "L" if sv.startswith("left") else "R"
                     cells_data = {
                         "cells": cells_dict,
                         "movements": [list(m) for m in stored_movs],
@@ -708,6 +716,7 @@ def process_check_file(file_bytes: bytes, gym: str, existing_programs: list[dict
                     prev_date = prev_av_raw.get("_date", "")
                     if prev_date == date_str:
                         prev_av = {}
+                    prev_sides = prev_sides_lookup.get(pa_key, {}) if prev_av else {}
                     # For updated tests, carry over the existing branch/trainer/dispatch_date
                     existing_details = existing_details_lookup.get(lookup_key, {})
                     new_tests.append({
@@ -720,7 +729,10 @@ def process_check_file(file_bytes: bytes, gym: str, existing_programs: list[dict
                         "old_count": old_count,
                         "cells_data": cells_data,
                         "asymmetry_values": av,
+                        "asymmetry_sides": sides,
                         "prev_asymmetries": prev_av if prev_av else None,
+                        "prev_sides": prev_sides or None,
+                        "prev_date": prev_date if prev_av else None,
                         "existing_branch": existing_details.get("branch"),
                         "existing_trainer_name": existing_details.get("trainer_name"),
                         "existing_dispatch_date": existing_details.get("dispatch_date"),

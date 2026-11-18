@@ -87,6 +87,7 @@ class ApprovePayload(BaseModel):
     dispatch_date: Optional[str] = None  # YYYY-MM-DD
     check_status: str = "NEW"
     asymmetry_values: Optional[dict] = None  # movement_key -> pct (0-100)
+    asymmetry_sides: Optional[dict] = None   # movement_key -> deficit side "L" | "R"
 
 
 class AssignPayload(BaseModel):
@@ -284,7 +285,7 @@ async def api_check(
     while True:
         res = (
             supabase.table("programs")
-            .select("client_name,test_type,test_date,movements,asymmetry_values,branch,trainer_name,dispatch_date")
+            .select("client_name,test_type,test_date,movements,asymmetry_values,asymmetry_sides,branch,trainer_name,dispatch_date")
             .eq("gym", gym)
             .eq("approved", True)
             # A stable sort is REQUIRED with .range() — without it Postgres may return rows
@@ -406,6 +407,8 @@ def api_approve(payload: ApprovePayload):
         }
         if payload.asymmetry_values:
             updates["asymmetry_values"] = payload.asymmetry_values
+        if payload.asymmetry_sides:
+            updates["asymmetry_sides"] = payload.asymmetry_sides
         try:
             res = supabase.table("programs").update(updates).eq("id", existing["id"]).execute()
         except Exception as e:
@@ -431,6 +434,8 @@ def api_approve(payload: ApprovePayload):
     }
     if payload.asymmetry_values:
         record["asymmetry_values"] = payload.asymmetry_values
+    if payload.asymmetry_sides:
+        record["asymmetry_sides"] = payload.asymmetry_sides
 
     # No approved row for this test yet. Upsert still guards the unique key, so a
     # previously ignored/unapproved row at the same branch is reused, not duplicated.
@@ -521,6 +526,8 @@ class GeneratePayload(BaseModel):
     test_date: str
     cells_data: dict
     prev_asymmetries: Optional[dict] = None
+    prev_sides: Optional[dict] = None      # previous test's deficit sides, when stored
+    prev_date: Optional[str] = None        # previous test's date; with prev_asymmetries, adds the SINCE LAST column
 
 
 @app.post("/api/programs/generate-pdf")
@@ -536,6 +543,8 @@ def api_generate_pdf(payload: GeneratePayload):
         test_date=payload.test_date,
         cells_data=payload.cells_data,
         prev_asymmetries=payload.prev_asymmetries,
+        prev_sides=payload.prev_sides,
+        prev_date=payload.prev_date,
     )
     return StreamingResponse(
         io.BytesIO(pdf_bytes),
@@ -554,6 +563,8 @@ def api_preview_html(payload: GeneratePayload):
         test_date=payload.test_date,
         cells_data=payload.cells_data,
         prev_asymmetries=payload.prev_asymmetries,
+        prev_sides=payload.prev_sides,
+        prev_date=payload.prev_date,
     )
     return HTMLResponse(content=html)
 
