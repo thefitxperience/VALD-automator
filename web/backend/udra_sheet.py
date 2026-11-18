@@ -503,11 +503,11 @@ def render(data: dict, name_size: float = NAME_SIZE, embed_fonts: bool = False,
                   if pending else f"{total} MEASURE{'' if total == 1 else 'S'}")
     if compare:
         n = d["since_counts"]
-        parts = [(GREEN, f"{n['better']} BETTER"), (RED, f"{n['worse']} WORSE"), (MUTED, f"{n['same']} NO CHANGE")]
-        if n["new"]:
-            parts.append((MUTED, f"{n['new']} NEW"))
-        count_text += "".join(f' &nbsp;&middot;&nbsp; <span class="cap-n" style="color:{col}">{t}</span>'
-                              for col, t in parts)
+        # only the counts that happened: "10 BETTER", not "10 BETTER · 0 WORSE · 0 NO CHANGE"
+        parts = [(GREEN, n["better"], "BETTER"), (RED, n["worse"], "WORSE"),
+                 (MUTED, n["same"], "NO CHANGE"), (MUTED, n["new"], "NEW")]
+        count_text += "".join(f' &nbsp;&middot;&nbsp; <span class="cap-n" style="color:{col}">{k} {t}</span>'
+                              for col, k, t in parts if k)
 
     grid_html = "".join(f'<div class="gridline" style="left:{g["left"]}"></div>'
                         for g in d["gridlines"])
