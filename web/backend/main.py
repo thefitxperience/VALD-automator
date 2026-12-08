@@ -1054,6 +1054,53 @@ def api_generate_bodydot_report(
     )
 
 
+# -- Read-only view for a gym's management (app.udratech.com/bodymasters/) --
+#
+# The page sends a passcode in X-Access-Code; it must match the gym's env var on the
+# server. With no env var set the view is closed, so deploying this opens nothing.
+# Counts are the monthly reports' (approved, not ignored, by dispatch date), so the
+# totals match what management has already been sent.
+MANAGER_CODES = {"body-masters": ("Body Masters", "MANAGER_CODE_BODY_MASTERS")}
+
+
+@app.get("/api/manager/{gym_key}")
+def api_manager_view(gym_key: str, request: Request):
+    import hmac
+    import time
+    if gym_key not in MANAGER_CODES:
+        raise HTTPException(status_code=404, detail="Not found")
+    gym, env_name = MANAGER_CODES[gym_key]
+    expected = os.getenv(env_name, "")
+    given = request.headers.get("X-Access-Code", "")
+    if not expected:
+        raise HTTPException(status_code=503, detail="This view is not open yet")
+    if not hmac.compare_digest(given.encode(), expected.encode()):
+        time.sleep(1)   # slows down guessing
+        raise HTTPException(status_code=401, detail="Wrong passcode")
+
+    rows, offset, page_size = [], 0, 1000
+    while True:
+        batch = (
+            supabase.table("programs")
+            .select("branch,trainer_name,client_name,test_type,test_date,dispatch_date")
+            .eq("gym", gym)
+            .eq("approved", True)
+            .neq("ignored", True)
+            .not_.is_("dispatch_date", "null")
+            .order("id")   # stable sort — required for correct .range() pagination
+            .range(offset, offset + page_size - 1)
+            .execute()
+        ).data or []
+        rows.extend(batch)
+        if len(batch) < page_size:
+            break
+        offset += page_size
+    return {"gym": gym, "generated_at": datetime.utcnow().isoformat() + "Z",
+            "tests": [{"branch": r["branch"], "trainer": r["trainer_name"], "client": r["client_name"],
+                       "type": r["test_type"], "test_date": r["test_date"], "dispatch_date": r["dispatch_date"]}
+                      for r in rows]}
+
+
 @app.get("/api/report/counts")
 def api_report_counts(year: int, month: int):
     """Quick at-a-glance count of the tests that would appear in each monthly report,

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#122649">
+<title>Body Masters · VALD Tests</title>
+<link rel="icon" type="image/png" href="assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Read-only view of Body Masters' VALD tests for management. Data comes from the VALD Automator
+   server (/api/manager/body-masters), which only answers with the right passcode. */
+:root {
+  --navy: #122649; --blue: #005EFF; --lime: #CDFF20; --red: #E5372F; --green: #16A34A;
+  --linen: #EFECE6; --card: #FFFFFF; --ink: #122649; --muted: #5A6474; --hair: rgba(18,38,73,.12);
+  --upper: #005EFF; --lower: #FF6A2C; --full: #122649;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--linen); color: var(--ink); font-family: 'Sora', system-ui, sans-serif; }
+.mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+button, input, select { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+
+/* ── Passcode ─────────────────────────────────────────────── */
+.gate { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: var(--navy); }
+.gate-card { width: 100%; max-width: 400px; background: var(--card); padding: 32px 28px; }
+.gate-logos { display: flex; align-items: center; gap: 16px; margin-bottom: 26px; }
+.gate-logos img { height: 34px; width: auto; }
+.gate-logos .sep { width: 1px; height: 30px; background: var(--hair); }
+.gate h1 { font-size: 20px; margin: 0 0 6px; letter-spacing: -.01em; }
+.gate p { margin: 0 0 20px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+.gate input { width: 100%; padding: 13px 14px; border: 1.5px solid var(--hair); background: #fff; font-size: 15px; outline: none; }
+.gate input:focus { border-color: var(--blue); }
+.gate button { width: 100%; margin-top: 12px; padding: 13px; background: var(--blue); color: #fff; border: 0; font-weight: 700;
+               letter-spacing: .06em; cursor: pointer; }
+.gate button:disabled { opacity: .6; cursor: default; }
+.gate .err { color: var(--red); font-size: 13px; margin-top: 12px; min-height: 18px; }
+
+/* ── Header ───────────────────────────────────────────────── */
+.top { background: var(--navy); color: #fff; }
+.top-inner { max-width: 1200px; margin: 0 auto; padding: 18px 20px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.top .udra { height: 26px; width: auto; }
+.top .vrule { width: 1px; height: 30px; background: rgba(255,255,255,.22); }
+.top .gym { background: #fff; padding: 5px 10px; display: flex; }
+.top .gym img { height: 26px; width: auto; }
+.top .titles { flex: 1; min-width: 160px; }
+.top .kicker { font-size: 11px; font-weight: 700; letter-spacing: .14em; color: #64E0FF; }
+.top .title { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+.top .meta { font-size: 11px; color: rgba(255,255,255,.7); text-align: right; }
+.top .meta button { background: none; border: 0; color: #64E0FF; cursor: pointer; padding: 0; font-size: 11px; text-decoration: underline; }
+
+/* ── Layout ───────────────────────────────────────────────── */
+main { max-width: 1200px; margin: 0 auto; padding: 20px 20px 48px; display: flex; flex-direction: column; gap: 18px; }
+.controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.controls label { font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--muted); }
+.controls select, .controls input { background: #fff; border: 1.5px solid var(--hair); padding: 9px 12px; font-size: 14px; outline: none; }
+.controls select:focus, .controls input:focus { border-color: var(--blue); }
+.controls .grow { flex: 1; min-width: 200px; }
+.controls input { width: 100%; }
+
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.kpi { background: var(--card); padding: 16px 18px; border-top: 4px solid var(--navy); }
+.kpi.blue { border-top-color: var(--blue); } .kpi.lime { border-top-color: var(--lime); }
+.kpi .lbl { font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--muted); }
+.kpi .val { font-size: 32px; font-weight: 600; letter-spacing: -.02em; margin-top: 6px; line-height: 1; }
+.kpi .sub { font-size: 12px; color: var(--muted); margin-top: 8px; }
+.up { color: var(--green); } .down { color: var(--red); }
+
+.card { background: var(--card); padding: 18px 20px; }
+.card-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-bottom: 2px solid var(--navy);
+          padding-bottom: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.card-h h2 { margin: 0; font-size: 17px; letter-spacing: -.01em; }
+.card-h .cap { font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--muted); }
+
+/* monthly bars */
+.months { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; align-items: end; height: 150px; }
+.mbar { display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; cursor: pointer;
+        background: none; border: 0; padding: 0; }
+.mbar .n { font-size: 12px; font-weight: 600; }
+.mbar .b { width: 100%; max-width: 46px; background: rgba(18,38,73,.18); min-height: 2px; }
+.mbar.on .b { background: var(--blue); }
+.mbar .m { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .04em; }
+.mbar.on .m { color: var(--ink); }
+.mbar:hover .b { background: rgba(0,94,255,.55); }
+
+/* clubs + trainers */
+.cols { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.list { display: flex; flex-direction: column; max-height: 560px; overflow-y: auto; }
+.row { display: grid; grid-template-columns: 34px minmax(0, 1fr) 140px 54px; gap: 12px; align-items: center; padding: 10px 6px;
+       border-bottom: 1px solid var(--hair); cursor: pointer; background: none; border-left: 0; border-right: 0; border-top: 0;
+       text-align: left; width: 100%; }
+.row:hover { background: rgba(0,94,255,.05); }
+.row.on { background: rgba(0,94,255,.09); box-shadow: inset 3px 0 0 var(--blue); }
+.row .rk { font-size: 12px; color: var(--muted); }
+.row .nm { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.row .bar { height: 8px; background: rgba(18,38,73,.08); position: relative; display: flex; }
+.row .bar i { display: block; height: 100%; }
+.row .ct { font-size: 15px; font-weight: 600; text-align: right; }
+.legend { display: flex; gap: 14px; font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: .06em; }
+.legend span::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 5px; vertical-align: -1px; background: var(--c); }
+.empty { color: var(--muted); font-size: 13px; padding: 16px 6px; }
+
+/* tests table */
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--muted); padding: 8px 6px; border-bottom: 1px solid var(--hair); }
+td { padding: 9px 6px; border-bottom: 1px solid var(--hair); }
+td.mono { white-space: nowrap; }
+.tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .06em; padding: 3px 7px; color: #fff; }
+.tag.upper { background: var(--upper); } .tag.lower { background: var(--lower); } .tag.full { background: var(--full); }
+.more { margin-top: 12px; background: none; border: 1.5px solid var(--hair); padding: 9px 14px; cursor: pointer; font-weight: 600; font-size: 13px; }
+.more:hover { border-color: var(--blue); color: var(--blue); }
+.crumbs { font-size: 13px; color: var(--muted); }
+.crumbs b { color: var(--ink); }
+.crumbs button { background: none; border: 0; color: var(--blue); cursor: pointer; padding: 0; font-size: 13px; text-decoration: underline; }
+
+.loading { padding: 60px 0; text-align: center; color: var(--muted); }
+footer { max-width: 1200px; margin: 0 auto; padding: 0 20px 32px; font-size: 11px; color: var(--muted); line-height: 1.6; }
+
+@media (max-width: 900px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cols { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .top .meta { text-align: left; width: 100%; }
+  .row { grid-template-columns: 26px minmax(0, 1fr) 70px 44px; gap: 8px; }
+  .months { height: 120px; gap: 4px; } .mbar .n { font-size: 10px; } .mbar .m { font-size: 9px; }
+  .hide-sm { display: none; }
+  .kpi .val { font-size: 26px; }
+}
+</style>
+</head>
+<body>
+
+<section class="gate" id="gate" hidden>
+  <form class="gate-card" id="gateForm">
+    <div class="gate-logos">
+      <img src="assets/body-masters.png" alt="Body Masters">
+      <div class="sep"></div>
+      <img src="assets/udra-color.png" alt="UDRA">
+    </div>
+    <h1>VALD tests</h1>
+    <p>Enter the passcode you were given to see Body Masters' VALD tests.</p>
+    <input id="code" type="password" autocomplete="current-password" placeholder="Passcode" required>
+    <button id="go" type="submit">VIEW</button>
+    <div class="err" id="gateErr"></div>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="top-inner">
+      <img class="udra" src="assets/udra-white.png" alt="UDRA">
+      <div class="vrule"></div>
+      <div class="gym"><img src="assets/body-masters.png" alt="Body Masters"></div>
+      <div class="titles">
+        <div class="kicker">BODY MASTERS</div>
+        <div class="title">VALD Tests</div>
+      </div>
+      <div class="meta"><span id="updated"></span><br><button id="refresh" type="button">Refresh</button> · <button id="logout" type="button">Sign out</button></div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="loading" id="loading">Loading…</div>
+  </main>
+  <footer>
+    Counted by the date the program was sent out (dispatch date), the same way as the monthly reports.
+    Club and trainer are recorded for every test from April 2026.
+  </footer>
+</div>
+
+<script>
+const API = new URLSearchParams(location.search).get('api') || 'https://vald-automator-production.up.railway.app';
+const KEY = 'bm-vald-code';
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+const fmtDate = (iso) => { if (!iso) return '–'; const [y, m, d] = iso.slice(0, 10).split('-'); return `${+d} ${MON[+m - 1]} ${y}`; };
+const fmtMonth = (ym) => `${MON[+ym.slice(5, 7) - 1]} ${ym.slice(0, 4)}`;
+const n = (x) => x.toLocaleString('en-US');
+const store = { get: () => { try { return localStorage.getItem(KEY) || ''; } catch { return ''; } },
+                set: (v) => { try { localStorage.setItem(KEY, v); } catch {} },
+                clear: () => { try { localStorage.removeItem(KEY); } catch {} } };
+
+let DATA = [], MONTHS = [];
+const state = { period: null, club: null, trainer: null, q: '', shown: 50 };
+
+async function load(code) {
+  const r = await fetch(`${API}/api/manager/body-masters`, { headers: { 'X-Access-Code': code } });
+  if (r.status === 401) throw Object.assign(new Error('That passcode is not right.'), { auth: true });
+  if (!r.ok) throw new Error(r.status === 503 ? 'This view is not open yet.' : 'Could not load the data. Please try again.');
+  return r.json();
+}
+
+function showGate(msg) { $('app').hidden = true; $('gate').hidden = false; $('gateErr').textContent = msg || ''; $('code').value = ''; $('code').focus(); }
+
+async function start(code) {
+  $('go').disabled = true; $('gateErr').textContent = '';
+  try {
+    const d = await load(code);
+    store.set(code);
+    DATA = d.tests.map(t => ({ ...t, branch: norm(t.branch) || '(no club)', trainer: norm(t.trainer) || '(no trainer)', client: norm(t.client),
+                               month: t.dispatch_date.slice(0, 7) }));
+    MONTHS = [...new Set(DATA.map(t => t.month))].sort();
+    if (!state.period || (state.period !== 'all' && !MONTHS.includes(state.period))) state.period = MONTHS[MONTHS.length - 1];
+    $('updated').textContent = 'Updated ' + new Date(d.generated_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    $('gate').hidden = true; $('app').hidden = false;
+    render();
+  } catch (e) {
+    if (e.auth) store.clear();
+    showGate(e.message);
+  } finally { $('go').disabled = false; }
+}
+
+const inPeriod = (t) => state.period === 'all' || t.month === state.period;
+const typeCounts = (rows) => rows.reduce((a, t) => (a[t.type] = (a[t.type] || 0) + 1, a), {});
+
+function bar(rows, max) {
+  const c = typeCounts(rows), w = (k) => ((c[k] || 0) / max * 100).toFixed(2);
+  return `<div class="bar"><i style="width:${w('upper')}%;background:var(--upper)"></i><i style="width:${w('lower')}%;background:var(--lower)"></i><i style="width:${w('full')}%;background:var(--full)"></i></div>`;
+}
+
+function render() {
+  const rows = DATA.filter(inPeriod);
+  const idx = MONTHS.indexOf(state.period), prevM = idx > 0 ? MONTHS[idx - 1] : null;
+  const isCurrent = state.period === MONTHS[MONTHS.length - 1];
+  // A month still in progress is compared with the same days of the month before, not the whole of it.
+  const lastDay = isCurrent ? Math.max(...rows.map(t => +t.dispatch_date.slice(8, 10)), 1) : 31;
+  const prevN = prevM ? DATA.filter(t => t.month === prevM && +t.dispatch_date.slice(8, 10) <= lastDay).length : null;
+  const clubs = groupBy(rows, 'branch'), trainers = new Set(rows.map(t => t.trainer).filter(t => t !== '(no trainer)'));
+  const tc = typeCounts(rows);
+  const delta = prevN != null && prevN > 0 ? Math.round((rows.length - prevN) / prevN * 100) : null;
+  const periodName = state.period === 'all' ? 'All months' : fmtMonth(state.period);
+  const prevLabel = prevM ? (isCurrent ? `1–${lastDay} ${MON[+prevM.slice(5) - 1]}` : fmtMonth(prevM)) : '';
+
+  // ── controls + KPIs + months ──
+  let html = `
+  <div class="controls">
+    <label for="period">PERIOD</label>
+    <select id="period">
+      ${[...MONTHS].reverse().map(m => `<option value="${m}" ${m === state.period ? 'selected' : ''}>${fmtMonth(m)}${m === MONTHS[MONTHS.length - 1] ? ' (so far)' : ''}</option>`).join('')}
+      <option value="all" ${state.period === 'all' ? 'selected' : ''}>All months (since ${fmtMonth(MONTHS[0])})</option>
+    </select>
+    <div class="grow"><input id="q" type="search" placeholder="Search a client, trainer or club" value="${esc(state.q)}"></div>
+  </div>
+  <div class="kpis">
+    <div class="kpi blue"><div class="lbl">TESTS · ${esc(periodName.toUpperCase())}</div><div class="val mono">${n(rows.length)}</div>
+      <div class="sub">${delta == null ? (isCurrent && state.period !== 'all' ? 'month in progress' : '&nbsp;') :
+        `<span class="${delta >= 0 ? 'up' : 'down'}">${delta >= 0 ? '▲' : '▼'} ${Math.abs(delta)}%</span> vs ${prevLabel} (${n(prevN)})`}</div></div>
+    <div class="kpi"><div class="lbl">CLUBS TESTING</div><div class="val mono">${n(Object.keys(clubs).filter(c => c !== '(no club)').length)}</div><div class="sub">with at least one test</div></div>
+    <div class="kpi"><div class="lbl">TRAINERS TESTING</div><div class="val mono">${n(trainers.size)}</div><div class="sub">with at least one test</div></div>
+    <div class="kpi lime"><div class="lbl">BY TEST TYPE</div><div class="val mono" style="font-size:20px;line-height:1.35">
+      <span style="color:var(--upper)">${n(tc.upper || 0)}</span> · <span style="color:var(--lower)">${n(tc.lower || 0)}</span> · ${n(tc.full || 0)}</div>
+      <div class="sub">upper · lower · full body</div></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2>Tests per month</h2><span class="cap">CLICK A MONTH TO VIEW IT</span></div>
+    <div class="months">${monthBars()}</div>
+  </div>`;
+
+  // ── clubs | trainers ──
+  const q = state.q.toLowerCase();
+  const clubRows = Object.entries(clubs).sort((a, b) => b[1].length - a[1].length);
+  const maxClub = clubRows.length ? clubRows[0][1].length : 1;
+  const clubRowsF = q ? clubRows.filter(([c, rs]) => c.toLowerCase().includes(q) || rs.some(t => match(t, q))) : clubRows;
+  const club = state.club && clubs[state.club] ? state.club : null;
+  const tRows = Object.entries(groupBy(club ? clubs[club] : rows, 'trainer')).sort((a, b) => b[1].length - a[1].length);
+  const maxT = tRows.length ? tRows[0][1].length : 1;
+  const tRowsF = q ? tRows.filter(([t, rs]) => t.toLowerCase().includes(q) || rs.some(x => match(x, q))) : tRows;
+
+  html += `
+  <div class="cols">
+    <div class="card">
+      <div class="card-h"><h2>Clubs</h2><span class="cap">${n(clubRows.length)} CLUBS · ${esc(periodName.toUpperCase())}</span></div>
+      <div class="legend" style="margin-bottom:6px"><span style="--c:var(--upper)">UPPER</span><span style="--c:var(--lower)">LOWER</span><span style="--c:var(--full)">FULL</span></div>
+      <div class="list">${clubRowsF.length ? clubRowsF.map(([c, rs], i) => `
+        <button class="row ${c === club ? 'on' : ''}" data-club="${esc(c)}" type="button">
+          <span class="rk mono">${clubRows.findIndex(x => x[0] === c) + 1}</span>
+          <span><div class="nm">${esc(c)}</div><div class="sub">${((k) => `${k} trainer${k === 1 ? '' : 's'}`)(new Set(rs.map(t => t.trainer)).size)}</div></span>
+          <span>${bar(rs, maxClub)}</span><span class="ct mono">${n(rs.length)}</span>
+        </button>`).join('') : '<div class="empty">No club matches your search.</div>'}</div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>${club ? 'Trainers at ' + esc(club) : 'Trainers'}</h2><span class="cap">${n(tRows.length)} TRAINERS${club ? '' : ' · ALL CLUBS'}</span></div>
+      ${club ? `<div class="crumbs" style="margin-bottom:8px"><button type="button" id="allClubs">Show all clubs' trainers</button></div>` : ''}
+      <div class="list">${tRowsF.length ? tRowsF.map(([t, rs], i) => `
+        <button class="row ${t === state.trainer ? 'on' : ''}" data-trainer="${esc(t)}" type="button">
+          <span class="rk mono">${tRows.findIndex(x => x[0] === t) + 1}</span>
+          <span><div class="nm">${esc(t)}</div><div class="sub">${esc([...new Set(rs.map(x => x.branch))].join(' · '))}</div></span>
+          <span>${bar(rs, maxT)}</span><span class="ct mono">${n(rs.length)}</span>
+        </button>`).join('') : '<div class="empty">No trainer matches your search.</div>'}</div>
+    </div>
+  </div>`;
+
+  // ── tests list ──
+  let list = rows;
+  if (club) list = list.filter(t => t.branch === club);
+  if (state.trainer) list = list.filter(t => t.trainer === state.trainer);
+  if (q) list = list.filter(t => match(t, q));
+  list = [...list].sort((a, b) => (b.dispatch_date + b.test_date).localeCompare(a.dispatch_date + a.test_date));
+  const crumbs = [club && `<b>${esc(club)}</b>`, state.trainer && `<b>${esc(state.trainer)}</b>`, q && `matching “<b>${esc(state.q)}</b>”`].filter(Boolean);
+  html += `
+  <div class="card">
+    <div class="card-h"><h2>Tests</h2><span class="cap">${n(list.length)} TESTS · ${esc(periodName.toUpperCase())}</span></div>
+    ${crumbs.length ? `<div class="crumbs" style="margin-bottom:8px">Showing ${crumbs.join(' · ')} · <button type="button" id="clearSel">Show all</button></div>` : ''}
+    ${list.length ? `<div style="overflow-x:auto"><table>
+      <thead><tr><th>CLIENT</th><th>TEST</th><th>TEST DATE</th><th class="hide-sm">SENT</th><th>TRAINER</th><th class="hide-sm">CLUB</th></tr></thead>
+      <tbody>${list.slice(0, state.shown).map(t => `<tr>
+        <td>${esc(t.client)}</td><td><span class="tag ${t.type}">${esc(t.type.toUpperCase())}</span></td>
+        <td class="mono">${fmtDate(t.test_date)}</td><td class="mono hide-sm">${fmtDate(t.dispatch_date)}</td>
+        <td>${esc(t.trainer)}</td><td class="hide-sm">${esc(t.branch)}</td></tr>`).join('')}</tbody></table></div>
+      ${list.length > state.shown ? `<button class="more" id="more" type="button">Show more (${n(list.length - state.shown)} left)</button>` : ''}`
+      : '<div class="empty">No tests to show.</div>'}
+  </div>`;
+
+  $('main').innerHTML = html;
+  wire();
+}
+
+function monthBars() {
+  const counts = MONTHS.map(m => DATA.filter(t => t.month === m).length), max = Math.max(...counts, 1);
+  return MONTHS.map((m, i) => `<button class="mbar ${m === state.period ? 'on' : ''}" data-month="${m}" type="button" title="${fmtMonth(m)}">
+    <span class="n mono">${n(counts[i])}</span><span class="b" style="height:${(counts[i] / max * 100).toFixed(1)}%"></span>
+    <span class="m">${MON[+m.slice(5) - 1].toUpperCase()}${m.slice(5) === '01' || i === 0 ? " '" + m.slice(2, 4) : ''}</span></button>`).join('');
+}
+
+const groupBy = (rows, k) => rows.reduce((a, t) => ((a[t[k]] = a[t[k]] || []).push(t), a), {});
+const match = (t, q) => t.client.toLowerCase().includes(q) || t.trainer.toLowerCase().includes(q) || t.branch.toLowerCase().includes(q);
+
+function wire() {
+  $('period').onchange = (e) => { state.period = e.target.value; state.shown = 50; render(); };
+  let timer; const qEl = $('q');
+  qEl.oninput = (e) => { clearTimeout(timer); timer = setTimeout(() => { state.q = e.target.value.trim(); state.shown = 50; render();
+    const el = $('q'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }, 200); };
+  document.querySelectorAll('[data-month]').forEach(b => b.onclick = () => { state.period = b.dataset.month; state.shown = 50; render(); });
+  document.querySelectorAll('[data-club]').forEach(b => b.onclick = () => {
+    state.club = state.club === b.dataset.club ? null : b.dataset.club; state.trainer = null; state.shown = 50; render(); });
+  document.querySelectorAll('[data-trainer]').forEach(b => b.onclick = () => {
+    state.trainer = state.trainer === b.dataset.trainer ? null : b.dataset.trainer; state.shown = 50; render(); });
+  if ($('allClubs')) $('allClubs').onclick = () => { state.club = null; state.trainer = null; render(); };
+  if ($('clearSel')) $('clearSel').onclick = () => { state.club = null; state.trainer = null; state.q = ''; render(); };
+  if ($('more')) $('more').onclick = () => { state.shown += 100; render(); };
+}
+
+$('gateForm').onsubmit = (e) => { e.preventDefault(); start($('code').value.trim()); };
+$('logout').onclick = () => { store.clear(); showGate(''); };
+$('refresh').onclick = () => start(store.get());
+const saved = store.get();
+if (saved) start(saved); else showGate('');
+</script>
+</body>
+</html>
