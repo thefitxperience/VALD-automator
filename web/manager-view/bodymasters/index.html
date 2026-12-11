@@ -5,52 +5,68 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#122649">
-<title>Body Masters · VALD Tests</title>
+<title>Tests Dashboard</title>
 <link rel="icon" type="image/png" href="assets/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Read-only view of Body Masters' VALD tests for management. Data comes from the VALD Automator
-   server (/api/manager/body-masters), which only answers with the right passcode. */
+/* Read-only view of Body Masters' VALD and Bodydot tests for management. Data comes from the VALD
+   Automator server (/api/manager/body-masters), which only answers with the right passcode. */
 :root {
   --navy: #122649; --blue: #005EFF; --lime: #CDFF20; --red: #E5372F; --green: #16A34A;
   --linen: #EFECE6; --card: #FFFFFF; --ink: #122649; --muted: #5A6474; --hair: rgba(18,38,73,.12);
-  --upper: #005EFF; --lower: #FF6A2C; --full: #122649;
+  --upper: #005EFF; --lower: #FF6A2C; --full: #122649; --bodydot: #A6D100; --bodydot-ink: #4F6300;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--linen); color: var(--ink); font-family: 'Sora', system-ui, sans-serif; }
+html, body { margin: 0; background: var(--linen); color: var(--ink); font-family: 'Sora', 'IBM Plex Sans Arabic', system-ui, sans-serif; }
 .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
 button, input, select { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
 
 /* ── Passcode ─────────────────────────────────────────────── */
 .gate { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: var(--navy); }
-.gate-card { width: 100%; max-width: 400px; background: var(--card); padding: 32px 28px; }
-.gate-logos { display: flex; align-items: center; gap: 16px; margin-bottom: 26px; }
-.gate-logos img { height: 34px; width: auto; }
-.gate-logos .sep { width: 1px; height: 30px; background: var(--hair); }
-.gate h1 { font-size: 20px; margin: 0 0 6px; letter-spacing: -.01em; }
-.gate p { margin: 0 0 20px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+.gate-card { width: 100%; max-width: 380px; background: var(--card); padding: 32px; }
+.gate-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 28px; }
+.gate-logos { display: flex; align-items: center; gap: 14px; }
+.gate-logos img { height: 27px; width: auto; }
+.gate-logos img.gym { height: 34px; }   /* the badge needs a little more height than the wordmark to look the same size */
+.gate-logos .sep { width: 1px; height: 28px; background: var(--hair); }
+.gate h1 { font-size: 22px; margin: 0 0 16px; letter-spacing: -.01em; }
 .gate input { width: 100%; padding: 13px 14px; border: 1.5px solid var(--hair); background: #fff; font-size: 15px; outline: none; }
 .gate input:focus { border-color: var(--blue); }
 .gate button { width: 100%; margin-top: 12px; padding: 13px; background: var(--blue); color: #fff; border: 0; font-weight: 700;
                letter-spacing: .06em; cursor: pointer; }
 .gate button:disabled { opacity: .6; cursor: default; }
-.gate .err { color: var(--red); font-size: 13px; margin-top: 12px; min-height: 18px; }
+.gate .err { color: var(--red); font-size: 13px; margin-top: 12px; }
+.gate .err:empty { display: none; }
 
-/* ── Header ───────────────────────────────────────────────── */
-.top { background: var(--navy); color: #fff; }
-.top-inner { max-width: 1200px; margin: 0 auto; padding: 18px 20px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-.top .udra { height: 26px; width: auto; }
-.top .vrule { width: 1px; height: 30px; background: rgba(255,255,255,.22); }
-.top .gym { background: #fff; padding: 5px 10px; display: flex; }
-.top .gym img { height: 26px; width: auto; }
-.top .titles { flex: 1; min-width: 160px; }
-.top .kicker { font-size: 11px; font-weight: 700; letter-spacing: .14em; color: #64E0FF; }
-.top .title { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
-.top .meta { font-size: 11px; color: rgba(255,255,255,.7); text-align: right; }
-.top .meta button { background: none; border: 0; color: #64E0FF; cursor: pointer; padding: 0; font-size: 11px; text-decoration: underline; }
+/* ── Sidebar ──────────────────────────────────────────────── */
+#app:not([hidden]) { display: grid; grid-template-columns: 224px minmax(0, 1fr); min-height: 100vh; }
+.side { background: var(--navy); color: #fff; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column;
+        padding: 28px 20px 22px; gap: 28px; }
+.side-logos { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.side-logos .udra { height: 34px; width: auto; }
+.side-logos .gym { height: 52px; width: auto; }
+.side-title { text-align: center; }
+.side-title .kicker { font-size: 11px; font-weight: 700; letter-spacing: .14em; color: #64E0FF; }
+.side-title .title { font-size: 20px; font-weight: 700; letter-spacing: -.01em; margin-top: 2px; }
+.side-nav { display: flex; flex-direction: column; gap: 4px; }
+.side-nav button { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 12px 14px;
+                   background: none; border: 0; border-left: 3px solid transparent; color: rgba(255,255,255,.7); cursor: pointer; text-align: left; }
+.side-nav button:hover { background: rgba(255,255,255,.06); color: #fff; }
+.side-nav button.on { background: rgba(255,255,255,.1); color: #fff; border-left-color: var(--lime); }
+.side-nav .nm { font-size: 13px; font-weight: 700; letter-spacing: .08em; }
+.side-nav .sub { display: block; font-size: 10.5px; font-weight: 500; letter-spacing: .02em; color: rgba(255,255,255,.5); margin-top: 3px; }
+.side-nav .ct { font-size: 14px; font-weight: 500; }
+.side-meta { margin-top: auto; padding: 0 4px; font-size: 11px; color: rgba(255,255,255,.6); line-height: 1.8; }
+.side-meta button { background: none; border: 0; color: #64E0FF; cursor: pointer; padding: 0; font-size: 11px; text-decoration: underline; }
+.page-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.page-h h1 { margin: 0; font-size: 24px; letter-spacing: -.02em; }
+.page-h { align-items: center; }
+.page-h .controls { flex-wrap: nowrap; }
+.page-h .controls input { width: 260px; }
+.page-h .cap { font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--muted); }
 
 /* ── Layout ───────────────────────────────────────────────── */
 main { max-width: 1200px; margin: 0 auto; padding: 20px 20px 48px; display: flex; flex-direction: column; gap: 18px; }
@@ -58,11 +74,14 @@ main { max-width: 1200px; margin: 0 auto; padding: 20px 20px 48px; display: flex
 .controls label { font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--muted); }
 .controls select, .controls input { background: #fff; border: 1.5px solid var(--hair); padding: 9px 12px; font-size: 14px; outline: none; }
 .controls select:focus, .controls input:focus { border-color: var(--blue); }
+/* Own arrow, sat right after the text: the browser's arrow sits at the far edge of the widest option. */
+.controls select { appearance: none; -webkit-appearance: none; padding-right: 30px; cursor: pointer;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23122649' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 12px center; }
 .controls .grow { flex: 1; min-width: 200px; }
 .controls input { width: 100%; }
 
-.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.kpi { background: var(--card); padding: 16px 18px; border-top: 4px solid var(--navy); }
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.kpi { background: var(--card); padding: 16px 18px; border-top: 4px solid var(--blue); }
 .kpi.blue { border-top-color: var(--blue); } .kpi.lime { border-top-color: var(--lime); }
 .kpi .lbl { font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--muted); }
 .kpi .val { font-size: 32px; font-weight: 600; letter-spacing: -.02em; margin-top: 6px; line-height: 1; }
@@ -98,10 +117,8 @@ main { max-width: 1200px; margin: 0 auto; padding: 20px 20px 48px; display: flex
 .row .nm { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
 .row .bar { height: 8px; background: rgba(18,38,73,.08); position: relative; display: flex; }
-.row .bar i { display: block; height: 100%; }
+.row .bar i { display: block; height: 100%; background: var(--blue); }
 .row .ct { font-size: 15px; font-weight: 600; text-align: right; }
-.legend { display: flex; gap: 14px; font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: .06em; }
-.legend span::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 5px; vertical-align: -1px; background: var(--c); }
 .empty { color: var(--muted); font-size: 13px; padding: 16px 6px; }
 
 /* tests table */
@@ -111,6 +128,12 @@ td { padding: 9px 6px; border-bottom: 1px solid var(--hair); }
 td.mono { white-space: nowrap; }
 .tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .06em; padding: 3px 7px; color: #fff; }
 .tag.upper { background: var(--upper); } .tag.lower { background: var(--lower); } .tag.full { background: var(--full); }
+.tag.bodydot { background: var(--lime); color: var(--navy); }
+/* VALD / Bodydot / All switch */
+.seg { display: inline-flex; border: 1.5px solid var(--hair); background: #fff; }
+.seg button { border: 0; background: none; padding: 9px 14px; font-size: 13px; font-weight: 700; letter-spacing: .06em; cursor: pointer; color: var(--muted); }
+.seg button + button { border-left: 1.5px solid var(--hair); }
+.seg button.on { background: var(--navy); color: #fff; }
 .more { margin-top: 12px; background: none; border: 1.5px solid var(--hair); padding: 9px 14px; cursor: pointer; font-weight: 600; font-size: 13px; }
 .more:hover { border-color: var(--blue); color: var(--blue); }
 .crumbs { font-size: 13px; color: var(--muted); }
@@ -121,7 +144,20 @@ td.mono { white-space: nowrap; }
 footer { max-width: 1200px; margin: 0 auto; padding: 0 20px 32px; font-size: 11px; color: var(--muted); line-height: 1.6; }
 
 @media (max-width: 900px) {
+  #app:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+  .side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 14px 16px 0; gap: 12px 16px; }
+  .side-logos { flex-direction: row; align-items: center; gap: 14px; padding: 0; }
+  .side-logos .udra { height: 22px; } .side-logos .gym { height: 30px; }
+  .side-title { display: none; }
+  .side-meta { order: 2; margin: 0 0 0 auto; padding: 0; text-align: right; line-height: 1.5; }
+  .side-nav { order: 3; flex-direction: row; width: 100%; gap: 0; }
+  .side-nav button { flex: 1; justify-content: center; border-left: 0; border-bottom: 3px solid transparent; padding: 10px 6px; }
+  .side-nav button.on { border-bottom-color: var(--lime); background: none; }
+  .side-nav .sub, .side-nav .ct { display: none; }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi.blue { grid-column: span 2; }
+  .page-h .controls { width: 100%; }
+  .page-h .controls input { width: auto; flex: 1; min-width: 0; }
   .cols { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 560px) {
@@ -131,136 +167,226 @@ footer { max-width: 1200px; margin: 0 auto; padding: 0 20px 32px; font-size: 11p
   .hide-sm { display: none; }
   .kpi .val { font-size: 26px; }
 }
+
+/* ── Language switch ──────────────────────────────────────── */
+.side-meta .lang-btn, .lang-btn { display: inline-block; text-decoration: none; margin-bottom: 12px; padding: 6px 12px; background: none; border: 1px solid rgba(255,255,255,.35);
+            color: #fff; cursor: pointer; font-size: 12px; font-weight: 600; }
+.side-meta .lang-btn:hover, .lang-btn:hover { border-color: var(--lime); color: var(--lime); }
+.gate .gate-card .lang-btn { flex: none; width: auto; margin: 0; padding: 6px 12px;
+  background: none; border: 1px solid var(--hair); color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0; }
+.gate .gate-card .lang-btn:hover { border-color: var(--blue); color: var(--blue); }
+
+/* ── Arabic (right to left) ───────────────────────────────── */
+html[lang="ar"] body { font-family: 'IBM Plex Sans Arabic', 'Sora', system-ui, sans-serif; }
+html[lang="ar"] .mono { font-family: 'IBM Plex Sans Arabic', sans-serif; }   /* JetBrains Mono has no Arabic digits */
+html[lang="ar"] * { letter-spacing: 0 !important; }                          /* spacing breaks Arabic letter joins */
+html[dir="rtl"] .side-nav button { border-left: 0; border-right: 3px solid transparent; text-align: right; }
+html[dir="rtl"] .side-nav button.on { border-right-color: var(--lime); }
+html[dir="rtl"] .row, html[dir="rtl"] th, html[dir="rtl"] .row .nm { text-align: right; }
+html[dir="rtl"] .row.on { box-shadow: inset -3px 0 0 var(--blue); }
+html[dir="rtl"] .row .ct { text-align: left; }
+html[dir="rtl"] .controls select { padding: 9px 12px 9px 30px; background-position: left 12px center; }
+@media (max-width: 900px) {
+  html[dir="rtl"] .side-nav button { border-right: 0; text-align: center; }
+  html[dir="rtl"] .side-meta { margin: 0 auto 0 0; text-align: left; }
+}
 </style>
 </head>
 <body>
 
 <section class="gate" id="gate" hidden>
   <form class="gate-card" id="gateForm">
-    <div class="gate-logos">
-      <img src="assets/body-masters.png" alt="Body Masters">
-      <div class="sep"></div>
-      <img src="assets/udra-color.png" alt="UDRA">
+    <div class="gate-top">
+      <div class="gate-logos">
+        <img class="gym" src="assets/body-masters.png" alt="Body Masters">
+        <div class="sep"></div>
+        <img src="assets/udra-color.png" alt="UDRA">
+      </div>
+      <button type="button" class="lang-btn" data-lang-toggle></button>
     </div>
-    <h1>VALD tests</h1>
-    <p>Enter the passcode you were given to see Body Masters' VALD tests.</p>
-    <input id="code" type="password" autocomplete="current-password" placeholder="Passcode" required>
-    <button id="go" type="submit">VIEW</button>
+    <h1 data-t="dashboard"></h1>
+    <input id="code" type="password" autocomplete="current-password" required>
+    <button id="go" type="submit" data-t="view"></button>
     <div class="err" id="gateErr"></div>
   </form>
 </section>
 
 <div id="app" hidden>
-  <header class="top">
-    <div class="top-inner">
+  <aside class="side">
+    <div class="side-logos">
       <img class="udra" src="assets/udra-white.png" alt="UDRA">
-      <div class="vrule"></div>
-      <div class="gym"><img src="assets/body-masters.png" alt="Body Masters"></div>
-      <div class="titles">
-        <div class="kicker">BODY MASTERS</div>
-        <div class="title">VALD Tests</div>
-      </div>
-      <div class="meta"><span id="updated"></span><br><button id="refresh" type="button">Refresh</button> · <button id="logout" type="button">Sign out</button></div>
+      <img class="gym" src="assets/body-masters-white.png" alt="Body Masters">
     </div>
-  </header>
+    <div class="side-title"><div class="title" data-t="dashboard"></div></div>
+    <nav class="side-nav" id="sideNav"></nav>
+    <div class="side-meta">
+      <button type="button" class="lang-btn" data-lang-toggle></button><br>
+      <span id="updated"></span><br><button id="refresh" type="button" data-t="refresh"></button> · <button id="logout" type="button" data-t="signOut"></button>
+    </div>
+  </aside>
+  <div class="content">
 
   <main id="main">
-    <div class="loading" id="loading">Loading…</div>
+    <div class="loading" id="loading" data-t="loading"></div>
   </main>
-  <footer>
-    Counted by the date the program was sent out (dispatch date), the same way as the monthly reports.
-    Club and trainer are recorded for every test from April 2026.
-  </footer>
+  <footer data-t="footer"></footer>
+  </div>
 </div>
 
 <script>
 const API = new URLSearchParams(location.search).get('api') || 'https://vald-automator-production.up.railway.app';
 const KEY = 'bm-vald-code';
-const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const LANG_KEY = 'bm-lang';
+let LANG = (() => { try { return localStorage.getItem(LANG_KEY) === 'ar' ? 'ar' : 'en'; } catch { return 'en'; } })();
+const MONTHS_TXT = {
+  en: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+  ar: ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],
+};
+// Every word on the page. Club, trainer and client names are data and stay as recorded.
+const TXT = {
+  en: {
+    pageTitle: 'Tests Dashboard', switchTo: 'العربية',
+    passcode: 'Passcode', view: 'VIEW', badCode: 'That passcode is not right.', notOpen: 'This view is not open yet.',
+    loadFail: 'Could not load the data. Please try again.', loading: 'Loading…',
+    dashboard: 'Tests Dashboard', refresh: 'Refresh', signOut: 'Sign out', updated: 'Updated',
+    nav: { all: 'ALL', vald: 'VALD', bodydot: 'BODYDOT' },
+    heading: { all: 'All tests', vald: 'VALD tests', bodydot: 'Bodydot tests' },
+    period: 'Period', soFar: ' (so far)', allMonths: 'All months', search: 'Search client, trainer or club',
+    testsKpi: 'TESTS', inProgress: 'month in progress', vs: 'vs', sameDays: (d, m) => `1–${d} ${m}`,
+    clubsTesting: 'CLUBS TESTING', trainersTesting: 'TRAINERS TESTING', atLeastOne: 'with at least one test',
+    perMonth: 'Tests per month', clickMonth: 'CLICK A MONTH TO VIEW IT',
+    clubs: 'Clubs', clubsCap: (k) => `${k} CLUB${k === '1' ? '' : 'S'}`, clubTrainers: (k) => `${k} trainer${k === '1' ? '' : 's'}`,
+    trainers: 'Trainers', trainersAt: (c) => `Trainers at ${c}`, trainersCap: (k) => `${k} TRAINER${k === '1' ? '' : 'S'}`,
+    allClubs: 'ALL CLUBS', showAllClubs: "Show all clubs' trainers", noClub: 'No club matches your search.',
+    noTrainer: 'No trainer matches your search.', tests: 'Tests', testsCap: (k) => `${k} TESTS`,
+    showing: 'Showing', matching: 'matching', showAll: 'Show all',
+    th: ['CLIENT', 'TEST', 'DATE', 'TRAINER', 'CLUB'], showMore: (k) => `Show more (${k} left)`, noTests: 'No tests to show.',
+    types: { upper: 'Upper body', lower: 'Lower body', full: 'Full body', bodydot: 'Bodydot' },
+    noClubName: '(no club)', noTrainerName: '(no trainer)',
+    footer: 'Counted by the date the program was sent out (dispatch date), the same way as the monthly reports. Bodydot counts valid tests only, as in the Bodydot report. VALD club and trainer are recorded for every test from April 2026.',
+  },
+  ar: {
+    pageTitle: 'لوحة الاختبارات', switchTo: 'English',
+    passcode: 'رمز الدخول', view: 'عرض', badCode: 'رمز الدخول غير صحيح.', notOpen: 'هذه الصفحة غير متاحة بعد.',
+    loadFail: 'تعذّر تحميل البيانات. حاول مرة أخرى.', loading: 'جارٍ التحميل…',
+    dashboard: 'لوحة الاختبارات', refresh: 'تحديث', signOut: 'تسجيل الخروج', updated: 'آخر تحديث',
+    nav: { all: 'الكل', vald: 'VALD', bodydot: 'Bodydot' },
+    heading: { all: 'كل الاختبارات', vald: 'اختبارات VALD', bodydot: 'اختبارات Bodydot' },
+    period: 'الفترة', soFar: ' (حتى الآن)', allMonths: 'كل الأشهر', search: 'ابحث عن عميل أو مدرب أو نادٍ',
+    testsKpi: 'الاختبارات', inProgress: 'الشهر لم ينتهِ بعد', vs: 'مقارنة بـ', sameDays: (d, m) => `١–${d} ${m}`,
+    clubsTesting: 'أندية أجرت اختبارات', trainersTesting: 'مدربون أجروا اختبارات', atLeastOne: 'باختبار واحد على الأقل',
+    perMonth: 'الاختبارات شهريًا', clickMonth: 'اضغط على شهر لعرضه',
+    clubs: 'الأندية', clubsCap: (k) => `عدد الأندية ${k}`, clubTrainers: (k) => `عدد المدربين ${k}`,
+    trainers: 'المدربون', trainersAt: (c) => `مدربو ${c}`, trainersCap: (k) => `عدد المدربين ${k}`,
+    allClubs: 'كل الأندية', showAllClubs: 'عرض مدربي كل الأندية', noClub: 'لا يوجد نادٍ يطابق البحث.',
+    noTrainer: 'لا يوجد مدرب يطابق البحث.', tests: 'الاختبارات', testsCap: (k) => `عدد الاختبارات ${k}`,
+    showing: 'عرض', matching: 'مطابقة', showAll: 'عرض الكل',
+    th: ['العميل', 'الاختبار', 'التاريخ', 'المدرب', 'النادي'], showMore: (k) => `عرض المزيد (المتبقي ${k})`, noTests: 'لا توجد اختبارات لعرضها.',
+    types: { upper: 'الجزء العلوي', lower: 'الجزء السفلي', full: 'الجسم بالكامل', bodydot: 'Bodydot' },
+    noClubName: '(بدون نادٍ)', noTrainerName: '(بدون مدرب)',
+    footer: 'تُحسب الاختبارات بتاريخ إرسال البرنامج، بنفس طريقة التقارير الشهرية. تُحسب اختبارات Bodydot الصالحة فقط كما في تقرير Bodydot. يُسجَّل النادي والمدرب لكل اختبار VALD منذ أبريل ٢٠٢٦.',
+  },
+};
+const T = () => TXT[LANG];
+const MON_EN = MONTHS_TXT.en;
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim();
-const fmtDate = (iso) => { if (!iso) return '–'; const [y, m, d] = iso.slice(0, 10).split('-'); return `${+d} ${MON[+m - 1]} ${y}`; };
-const fmtMonth = (ym) => `${MON[+ym.slice(5, 7) - 1]} ${ym.slice(0, 4)}`;
-const n = (x) => x.toLocaleString('en-US');
+const NUM_LOCALE = () => LANG === 'ar' ? 'ar-SA-u-nu-arab' : 'en-US';
+const n = (x) => x.toLocaleString(NUM_LOCALE());
+const yr = (y) => LANG === 'ar' ? Number(y).toLocaleString(NUM_LOCALE(), { useGrouping: false }) : y;
+const monName = (m) => MONTHS_TXT[LANG][+m - 1];
+const fmtDate = (iso) => { if (!iso) return '–'; const [y, m, d] = iso.slice(0, 10).split('-'); return `${n(+d)} ${monName(m)} ${yr(y)}`; };
+const fmtMonth = (ym) => `${monName(ym.slice(5, 7))} ${yr(ym.slice(0, 4))}`;
+const pct = (x) => LANG === 'ar' ? `${n(x)}٪` : `${x}%`;
+const NO_CLUB = '(no club)', NO_TRAINER = '(no trainer)';
+const shown = (v) => v === NO_CLUB ? T().noClubName : v === NO_TRAINER ? T().noTrainerName : v;
 const store = { get: () => { try { return localStorage.getItem(KEY) || ''; } catch { return ''; } },
                 set: (v) => { try { localStorage.setItem(KEY, v); } catch {} },
                 clear: () => { try { localStorage.removeItem(KEY); } catch {} } };
 
 let DATA = [], MONTHS = [];
-const state = { period: null, club: null, trainer: null, q: '', shown: 50 };
+const state = { system: 'all', period: null, club: null, trainer: null, q: '', shown: 20 };
+const PAGE = 20;  // tests shown before "Show more"
+const SYSTEMS = ['all', 'vald', 'bodydot'];
+let GENERATED = null;
+const inSystem = (t) => state.system === 'all' || t.system === state.system;
 
 async function load(code) {
   const r = await fetch(`${API}/api/manager/body-masters`, { headers: { 'X-Access-Code': code } });
-  if (r.status === 401) throw Object.assign(new Error('That passcode is not right.'), { auth: true });
-  if (!r.ok) throw new Error(r.status === 503 ? 'This view is not open yet.' : 'Could not load the data. Please try again.');
+  if (r.status === 401) throw Object.assign(new Error('badCode'), { auth: true });
+  if (!r.ok) throw new Error(r.status === 503 ? 'notOpen' : 'loadFail');
   return r.json();
 }
 
-function showGate(msg) { $('app').hidden = true; $('gate').hidden = false; $('gateErr').textContent = msg || ''; $('code').value = ''; $('code').focus(); }
+let gateMsg = '';
+function showGate(msgKey) { gateMsg = msgKey || ''; $('app').hidden = true; $('gate').hidden = false; $('gateErr').textContent = gateMsg ? T()[gateMsg] : ''; $('code').value = ''; $('code').focus(); }
 
 async function start(code) {
   $('go').disabled = true; $('gateErr').textContent = '';
   try {
     const d = await load(code);
     store.set(code);
-    DATA = d.tests.map(t => ({ ...t, branch: norm(t.branch) || '(no club)', trainer: norm(t.trainer) || '(no trainer)', client: norm(t.client),
+    DATA = d.tests.map(t => ({ ...t, system: t.system || 'vald', branch: norm(t.branch) || NO_CLUB, trainer: norm(t.trainer) || NO_TRAINER, client: norm(t.client),
                                month: t.dispatch_date.slice(0, 7) }));
     MONTHS = [...new Set(DATA.map(t => t.month))].sort();
     if (!state.period || (state.period !== 'all' && !MONTHS.includes(state.period))) state.period = MONTHS[MONTHS.length - 1];
-    $('updated').textContent = 'Updated ' + new Date(d.generated_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    GENERATED = d.generated_at;
     $('gate').hidden = true; $('app').hidden = false;
     render();
   } catch (e) {
     if (e.auth) store.clear();
-    showGate(e.message);
+    showGate(TXT.en[e.message] ? e.message : 'loadFail');
   } finally { $('go').disabled = false; }
 }
 
 const inPeriod = (t) => state.period === 'all' || t.month === state.period;
-const typeCounts = (rows) => rows.reduce((a, t) => (a[t.type] = (a[t.type] || 0) + 1, a), {});
 
-function bar(rows, max) {
-  const c = typeCounts(rows), w = (k) => ((c[k] || 0) / max * 100).toFixed(2);
-  return `<div class="bar"><i style="width:${w('upper')}%;background:var(--upper)"></i><i style="width:${w('lower')}%;background:var(--lower)"></i><i style="width:${w('full')}%;background:var(--full)"></i></div>`;
-}
+const bar = (rows, max) => `<div class="bar"><i style="width:${(rows.length / max * 100).toFixed(1)}%"></i></div>`;
 
 function render() {
-  const rows = DATA.filter(inPeriod);
+  const L = T();
+  $('updated').textContent = GENERATED ? `${L.updated} ` + new Date(GENERATED).toLocaleString(LANG === 'ar' ? 'ar-SA-u-ca-gregory-nu-arab' : 'en-GB',
+    { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+  const base = DATA.filter(inSystem), rows = base.filter(inPeriod);
   const idx = MONTHS.indexOf(state.period), prevM = idx > 0 ? MONTHS[idx - 1] : null;
   const isCurrent = state.period === MONTHS[MONTHS.length - 1];
   // A month still in progress is compared with the same days of the month before, not the whole of it.
   const lastDay = isCurrent ? Math.max(...rows.map(t => +t.dispatch_date.slice(8, 10)), 1) : 31;
-  const prevN = prevM ? DATA.filter(t => t.month === prevM && +t.dispatch_date.slice(8, 10) <= lastDay).length : null;
-  const clubs = groupBy(rows, 'branch'), trainers = new Set(rows.map(t => t.trainer).filter(t => t !== '(no trainer)'));
-  const tc = typeCounts(rows);
+  const prevN = prevM ? base.filter(t => t.month === prevM && +t.dispatch_date.slice(8, 10) <= lastDay).length : null;
+  const clubs = groupBy(rows, 'branch'), trainers = new Set(rows.map(t => t.trainer).filter(t => t !== NO_TRAINER));
   const delta = prevN != null && prevN > 0 ? Math.round((rows.length - prevN) / prevN * 100) : null;
-  const periodName = state.period === 'all' ? 'All months' : fmtMonth(state.period);
-  const prevLabel = prevM ? (isCurrent ? `1–${lastDay} ${MON[+prevM.slice(5) - 1]}` : fmtMonth(prevM)) : '';
+  const periodName = state.period === 'all' ? L.allMonths : fmtMonth(state.period);
+  const prevLabel = prevM ? (isCurrent ? L.sameDays(n(lastDay), monName(prevM.slice(5))) : fmtMonth(prevM)) : '';
+  const up = (x) => LANG === 'ar' ? x : x.toUpperCase();
+
+  // ── sidebar: ALL / VALD / BODYDOT with this period's counts ──
+  const per = DATA.filter(inPeriod), cnt = (k) => k === 'all' ? per.length : per.filter(t => t.system === k).length;
+  $('sideNav').innerHTML = SYSTEMS.map(k => `<button type="button" data-system="${k}" class="${state.system === k ? 'on' : ''}">
+    <span class="nm">${L.nav[k]}</span><span class="ct mono">${n(cnt(k))}</span></button>`).join('');
 
   // ── controls + KPIs + months ──
   let html = `
-  <div class="controls">
-    <label for="period">PERIOD</label>
-    <select id="period">
-      ${[...MONTHS].reverse().map(m => `<option value="${m}" ${m === state.period ? 'selected' : ''}>${fmtMonth(m)}${m === MONTHS[MONTHS.length - 1] ? ' (so far)' : ''}</option>`).join('')}
-      <option value="all" ${state.period === 'all' ? 'selected' : ''}>All months (since ${fmtMonth(MONTHS[0])})</option>
+  <div class="page-h">
+    <h1>${L.heading[state.system]}</h1>
+    <div class="controls">
+    <select id="period" aria-label="${L.period}">
+      ${[...MONTHS].reverse().map(m => `<option value="${m}" ${m === state.period ? 'selected' : ''}>${fmtMonth(m)}${m === MONTHS[MONTHS.length - 1] ? L.soFar : ''}</option>`).join('')}
+      <option value="all" ${state.period === 'all' ? 'selected' : ''}>${L.allMonths}</option>
     </select>
-    <div class="grow"><input id="q" type="search" placeholder="Search a client, trainer or club" value="${esc(state.q)}"></div>
+    <input id="q" type="search" placeholder="${L.search}" value="${esc(state.q)}">
+    </div>
   </div>
   <div class="kpis">
-    <div class="kpi blue"><div class="lbl">TESTS · ${esc(periodName.toUpperCase())}</div><div class="val mono">${n(rows.length)}</div>
-      <div class="sub">${delta == null ? (isCurrent && state.period !== 'all' ? 'month in progress' : '&nbsp;') :
-        `<span class="${delta >= 0 ? 'up' : 'down'}">${delta >= 0 ? '▲' : '▼'} ${Math.abs(delta)}%</span> vs ${prevLabel} (${n(prevN)})`}</div></div>
-    <div class="kpi"><div class="lbl">CLUBS TESTING</div><div class="val mono">${n(Object.keys(clubs).filter(c => c !== '(no club)').length)}</div><div class="sub">with at least one test</div></div>
-    <div class="kpi"><div class="lbl">TRAINERS TESTING</div><div class="val mono">${n(trainers.size)}</div><div class="sub">with at least one test</div></div>
-    <div class="kpi lime"><div class="lbl">BY TEST TYPE</div><div class="val mono" style="font-size:20px;line-height:1.35">
-      <span style="color:var(--upper)">${n(tc.upper || 0)}</span> · <span style="color:var(--lower)">${n(tc.lower || 0)}</span> · ${n(tc.full || 0)}</div>
-      <div class="sub">upper · lower · full body</div></div>
+    <div class="kpi blue"><div class="lbl">${L.testsKpi} · ${esc(up(periodName))}</div><div class="val mono">${n(rows.length)}</div>
+      <div class="sub">${delta == null ? (isCurrent && state.period !== 'all' ? L.inProgress : '&nbsp;') :
+        `<span class="${delta >= 0 ? 'up' : 'down'}">${delta >= 0 ? '▲' : '▼'} ${pct(Math.abs(delta))}</span> ${L.vs} ${prevLabel} (${n(prevN)})`}</div></div>
+    <div class="kpi"><div class="lbl">${L.clubsTesting}</div><div class="val mono">${n(Object.keys(clubs).filter(c => c !== NO_CLUB).length)}</div><div class="sub">${L.atLeastOne}</div></div>
+    <div class="kpi"><div class="lbl">${L.trainersTesting}</div><div class="val mono">${n(trainers.size)}</div><div class="sub">${L.atLeastOne}</div></div>
   </div>
   <div class="card">
-    <div class="card-h"><h2>Tests per month</h2><span class="cap">CLICK A MONTH TO VIEW IT</span></div>
-    <div class="months">${monthBars()}</div>
+    <div class="card-h"><h2>${L.perMonth}</h2><span class="cap">${L.clickMonth}</span></div>
+    <div class="months">${monthBars(base)}</div>
   </div>`;
 
   // ── clubs | trainers ──
@@ -276,24 +402,23 @@ function render() {
   html += `
   <div class="cols">
     <div class="card">
-      <div class="card-h"><h2>Clubs</h2><span class="cap">${n(clubRows.length)} CLUBS · ${esc(periodName.toUpperCase())}</span></div>
-      <div class="legend" style="margin-bottom:6px"><span style="--c:var(--upper)">UPPER</span><span style="--c:var(--lower)">LOWER</span><span style="--c:var(--full)">FULL</span></div>
-      <div class="list">${clubRowsF.length ? clubRowsF.map(([c, rs], i) => `
+      <div class="card-h"><h2>${L.clubs}</h2><span class="cap">${L.clubsCap(n(clubRows.length))} · ${esc(up(periodName))}</span></div>
+      <div class="list">${clubRowsF.length ? clubRowsF.map(([c, rs]) => `
         <button class="row ${c === club ? 'on' : ''}" data-club="${esc(c)}" type="button">
-          <span class="rk mono">${clubRows.findIndex(x => x[0] === c) + 1}</span>
-          <span><div class="nm">${esc(c)}</div><div class="sub">${((k) => `${k} trainer${k === 1 ? '' : 's'}`)(new Set(rs.map(t => t.trainer)).size)}</div></span>
+          <span class="rk mono">${n(clubRows.findIndex(x => x[0] === c) + 1)}</span>
+          <span><div class="nm" dir="auto">${esc(shown(c))}</div><div class="sub">${L.clubTrainers(n(new Set(rs.map(t => t.trainer)).size))}</div></span>
           <span>${bar(rs, maxClub)}</span><span class="ct mono">${n(rs.length)}</span>
-        </button>`).join('') : '<div class="empty">No club matches your search.</div>'}</div>
+        </button>`).join('') : `<div class="empty">${L.noClub}</div>`}</div>
     </div>
     <div class="card">
-      <div class="card-h"><h2>${club ? 'Trainers at ' + esc(club) : 'Trainers'}</h2><span class="cap">${n(tRows.length)} TRAINERS${club ? '' : ' · ALL CLUBS'}</span></div>
-      ${club ? `<div class="crumbs" style="margin-bottom:8px"><button type="button" id="allClubs">Show all clubs' trainers</button></div>` : ''}
-      <div class="list">${tRowsF.length ? tRowsF.map(([t, rs], i) => `
+      <div class="card-h"><h2>${club ? L.trainersAt(esc(shown(club))) : L.trainers}</h2><span class="cap">${L.trainersCap(n(tRows.length))}${club ? '' : ' · ' + L.allClubs}</span></div>
+      ${club ? `<div class="crumbs" style="margin-bottom:8px"><button type="button" id="allClubs">${L.showAllClubs}</button></div>` : ''}
+      <div class="list">${tRowsF.length ? tRowsF.map(([t, rs]) => `
         <button class="row ${t === state.trainer ? 'on' : ''}" data-trainer="${esc(t)}" type="button">
-          <span class="rk mono">${tRows.findIndex(x => x[0] === t) + 1}</span>
-          <span><div class="nm">${esc(t)}</div><div class="sub">${esc([...new Set(rs.map(x => x.branch))].join(' · '))}</div></span>
+          <span class="rk mono">${n(tRows.findIndex(x => x[0] === t) + 1)}</span>
+          <span><div class="nm" dir="auto">${esc(shown(t))}</div><div class="sub">${esc([...new Set(rs.map(x => shown(x.branch)))].join(' · '))}</div></span>
           <span>${bar(rs, maxT)}</span><span class="ct mono">${n(rs.length)}</span>
-        </button>`).join('') : '<div class="empty">No trainer matches your search.</div>'}</div>
+        </button>`).join('') : `<div class="empty">${L.noTrainer}</div>`}</div>
     </div>
   </div>`;
 
@@ -303,49 +428,76 @@ function render() {
   if (state.trainer) list = list.filter(t => t.trainer === state.trainer);
   if (q) list = list.filter(t => match(t, q));
   list = [...list].sort((a, b) => (b.dispatch_date + b.test_date).localeCompare(a.dispatch_date + a.test_date));
-  const crumbs = [club && `<b>${esc(club)}</b>`, state.trainer && `<b>${esc(state.trainer)}</b>`, q && `matching “<b>${esc(state.q)}</b>”`].filter(Boolean);
+  const crumbs = [club && `<b>${esc(shown(club))}</b>`, state.trainer && `<b>${esc(shown(state.trainer))}</b>`, q && `${L.matching} “<b>${esc(state.q)}</b>”`].filter(Boolean);
   html += `
   <div class="card">
-    <div class="card-h"><h2>Tests</h2><span class="cap">${n(list.length)} TESTS · ${esc(periodName.toUpperCase())}</span></div>
-    ${crumbs.length ? `<div class="crumbs" style="margin-bottom:8px">Showing ${crumbs.join(' · ')} · <button type="button" id="clearSel">Show all</button></div>` : ''}
+    <div class="card-h"><h2>${L.tests}</h2><span class="cap">${L.testsCap(n(list.length))} · ${esc(up(periodName))}</span></div>
+    ${crumbs.length ? `<div class="crumbs" style="margin-bottom:8px">${L.showing} ${crumbs.join(' · ')} · <button type="button" id="clearSel">${L.showAll}</button></div>` : ''}
     ${list.length ? `<div style="overflow-x:auto"><table>
-      <thead><tr><th>CLIENT</th><th>TEST</th><th>TEST DATE</th><th class="hide-sm">SENT</th><th>TRAINER</th><th class="hide-sm">CLUB</th></tr></thead>
+      <thead><tr><th>${L.th[0]}</th><th>${L.th[1]}</th><th>${L.th[2]}</th><th>${L.th[3]}</th><th class="hide-sm">${L.th[4]}</th></tr></thead>
       <tbody>${list.slice(0, state.shown).map(t => `<tr>
-        <td>${esc(t.client)}</td><td><span class="tag ${t.type}">${esc(t.type.toUpperCase())}</span></td>
-        <td class="mono">${fmtDate(t.test_date)}</td><td class="mono hide-sm">${fmtDate(t.dispatch_date)}</td>
-        <td>${esc(t.trainer)}</td><td class="hide-sm">${esc(t.branch)}</td></tr>`).join('')}</tbody></table></div>
-      ${list.length > state.shown ? `<button class="more" id="more" type="button">Show more (${n(list.length - state.shown)} left)</button>` : ''}`
-      : '<div class="empty">No tests to show.</div>'}
+        <td>${esc(t.client)}</td><td>${esc(L.types[t.type] || t.type)}</td>
+        <td class="mono">${fmtDate(t.test_date)}</td>
+        <td>${esc(shown(t.trainer))}</td><td class="hide-sm">${esc(shown(t.branch))}</td></tr>`).join('')}</tbody></table></div>
+      ${list.length > state.shown ? `<button class="more" id="more" type="button">${L.showMore(n(list.length - state.shown))}</button>` : ''}`
+      : `<div class="empty">${L.noTests}</div>`}
   </div>`;
 
   $('main').innerHTML = html;
   wire();
 }
 
-function monthBars() {
-  const counts = MONTHS.map(m => DATA.filter(t => t.month === m).length), max = Math.max(...counts, 1);
+function monthBars(base) {
+  const counts = MONTHS.map(m => base.filter(t => t.month === m).length), max = Math.max(...counts, 1);
+  const label = (m) => { const nm = monName(m.slice(5)); return (LANG === 'ar' ? nm : nm.toUpperCase()) + (m.slice(5) === '01' ? (LANG === 'ar' ? ' ' + n(+m.slice(2, 4)) : " '" + m.slice(2, 4)) : ''); };
   return MONTHS.map((m, i) => `<button class="mbar ${m === state.period ? 'on' : ''}" data-month="${m}" type="button" title="${fmtMonth(m)}">
     <span class="n mono">${n(counts[i])}</span><span class="b" style="height:${(counts[i] / max * 100).toFixed(1)}%"></span>
-    <span class="m">${MON[+m.slice(5) - 1].toUpperCase()}${m.slice(5) === '01' || i === 0 ? " '" + m.slice(2, 4) : ''}</span></button>`).join('');
+    <span class="m">${label(m)}</span></button>`).join('');
 }
 
 const groupBy = (rows, k) => rows.reduce((a, t) => ((a[t[k]] = a[t[k]] || []).push(t), a), {});
 const match = (t, q) => t.client.toLowerCase().includes(q) || t.trainer.toLowerCase().includes(q) || t.branch.toLowerCase().includes(q);
 
-function wire() {
-  $('period').onchange = (e) => { state.period = e.target.value; state.shown = 50; render(); };
-  let timer; const qEl = $('q');
-  qEl.oninput = (e) => { clearTimeout(timer); timer = setTimeout(() => { state.q = e.target.value.trim(); state.shown = 50; render();
-    const el = $('q'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }, 200); };
-  document.querySelectorAll('[data-month]').forEach(b => b.onclick = () => { state.period = b.dataset.month; state.shown = 50; render(); });
-  document.querySelectorAll('[data-club]').forEach(b => b.onclick = () => {
-    state.club = state.club === b.dataset.club ? null : b.dataset.club; state.trainer = null; state.shown = 50; render(); });
-  document.querySelectorAll('[data-trainer]').forEach(b => b.onclick = () => {
-    state.trainer = state.trainer === b.dataset.trainer ? null : b.dataset.trainer; state.shown = 50; render(); });
-  if ($('allClubs')) $('allClubs').onclick = () => { state.club = null; state.trainer = null; render(); };
-  if ($('clearSel')) $('clearSel').onclick = () => { state.club = null; state.trainer = null; state.q = ''; render(); };
-  if ($('more')) $('more').onclick = () => { state.shown += 100; render(); };
+// Size the period picker to the month showing, not to its longest option.
+function fitSelect(el) {
+  const ctx = (fitSelect.c ||= document.createElement('canvas').getContext('2d')), cs = getComputedStyle(el);
+  ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  el.style.width = Math.ceil(ctx.measureText(el.options[el.selectedIndex].text).width + 12 + 30 + 3) + 'px';
 }
+
+function wire() {
+  fitSelect($('period'));
+  $('period').onchange = (e) => { state.period = e.target.value; state.shown = PAGE; render(); };
+  let timer; const qEl = $('q');
+  qEl.oninput = (e) => { clearTimeout(timer); timer = setTimeout(() => { state.q = e.target.value.trim(); state.shown = PAGE; render();
+    const el = $('q'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }, 200); };
+  document.querySelectorAll('[data-system]').forEach(b => b.onclick = () => { state.system = b.dataset.system; state.club = null; state.trainer = null; state.shown = PAGE; render(); });
+  document.querySelectorAll('[data-month]').forEach(b => b.onclick = () => { state.period = b.dataset.month; state.shown = PAGE; render(); });
+  document.querySelectorAll('[data-club]').forEach(b => b.onclick = () => {
+    state.club = state.club === b.dataset.club ? null : b.dataset.club; state.trainer = null; state.shown = PAGE; render(); });
+  document.querySelectorAll('[data-trainer]').forEach(b => b.onclick = () => {
+    state.trainer = state.trainer === b.dataset.trainer ? null : b.dataset.trainer; state.shown = PAGE; render(); });
+  if ($('allClubs')) $('allClubs').onclick = () => { state.club = null; state.trainer = null; render(); };
+  if ($('clearSel')) $('clearSel').onclick = () => { state.shown = PAGE; state.club = null; state.trainer = null; state.q = ''; render(); };
+  if ($('more')) $('more').onclick = () => { state.shown += 50; render(); };
+}
+
+function applyLang() {
+  const L = T(), html = document.documentElement;
+  html.lang = LANG; html.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+  document.title = L.pageTitle;
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = L[el.dataset.t]; });
+  document.querySelectorAll('[data-lang-toggle]').forEach(b => { b.textContent = L.switchTo; b.lang = LANG === 'ar' ? 'en' : 'ar'; });
+  $('code').placeholder = L.passcode;
+  $('gateErr').textContent = gateMsg ? L[gateMsg] : '';
+  if (!$('app').hidden && DATA.length) render();
+}
+document.querySelectorAll('[data-lang-toggle]').forEach(b => b.onclick = () => {
+  LANG = LANG === 'ar' ? 'en' : 'ar';
+  try { localStorage.setItem(LANG_KEY, LANG); } catch {}
+  applyLang();
+});
+applyLang();
 
 $('gateForm').onsubmit = (e) => { e.preventDefault(); start($('code').value.trim()); };
 $('logout').onclick = () => { store.clear(); showGate(''); };

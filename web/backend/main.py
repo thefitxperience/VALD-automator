@@ -1054,12 +1054,12 @@ def api_generate_bodydot_report(
     )
 
 
-# -- Read-only view for a gym's management (app.udratech.com/bodymasters/) --
+# -- Read-only view for a gym's management (dashboard.udratech.com/bodymasters/) --
 #
 # The page sends a passcode in X-Access-Code; it must match the gym's env var on the
 # server. With no env var set the view is closed, so deploying this opens nothing.
-# Counts are the monthly reports' (approved, not ignored, by dispatch date), so the
-# totals match what management has already been sent.
+# Counts are the monthly reports' (approved, not ignored, by dispatch date; Bodydot also
+# valid only, as in its report), so the totals match what management has been sent.
 MANAGER_CODES = {"body-masters": ("Body Masters", "MANAGER_CODE_BODY_MASTERS")}
 
 
@@ -1095,10 +1095,32 @@ def api_manager_view(gym_key: str, request: Request):
         if len(batch) < page_size:
             break
         offset += page_size
-    return {"gym": gym, "generated_at": datetime.utcnow().isoformat() + "Z",
-            "tests": [{"branch": r["branch"], "trainer": r["trainer_name"], "client": r["client_name"],
-                       "type": r["test_type"], "test_date": r["test_date"], "dispatch_date": r["dispatch_date"]}
-                      for r in rows]}
+    tests = [{"system": "vald", "branch": r["branch"], "trainer": r["trainer_name"], "client": r["client_name"],
+              "type": r["test_type"], "test_date": r["test_date"], "dispatch_date": r["dispatch_date"]} for r in rows]
+
+    # Bodydot: one club per gym; programs exist only for valid tests (as in the Bodydot report)
+    bd, offset = [], 0
+    while True:
+        batch = (
+            supabase.table("bodydot_tests")
+            .select("client_name,trainer_name,test_date,dispatch_date")
+            .eq("gym", gym)
+            .eq("approved", True)
+            .eq("valid", True)
+            .eq("ignored", False)
+            .not_.is_("dispatch_date", "null")
+            .order("id")
+            .range(offset, offset + page_size - 1)
+            .execute()
+        ).data or []
+        bd.extend(batch)
+        if len(batch) < page_size:
+            break
+        offset += page_size
+    club = bodydot_api.GYM_TO_BRANCH.get(gym)
+    tests += [{"system": "bodydot", "branch": club, "trainer": r["trainer_name"], "client": r["client_name"],
+               "type": "bodydot", "test_date": r["test_date"], "dispatch_date": r["dispatch_date"]} for r in bd]
+    return {"gym": gym, "generated_at": datetime.utcnow().isoformat() + "Z", "tests": tests}
 
 
 @app.get("/api/report/counts")
